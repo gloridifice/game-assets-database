@@ -1,0 +1,24 @@
+# Local catalog and game assets (including directory links)
+/data
+/examples
+/game-samples
+
+# Build and browser-test output
+/target/
+node_modules/
+/frontend/dist/
+/frontend/test-results/
+playwright-report/
+/.playwright-mcp/
+
+# Local tools, caches, and logs
+/.local/
+__pycache__/
+*.py[co]
+*.log
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample

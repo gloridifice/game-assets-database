@@ -1,0 +1,33 @@
+{
+  "name": "@astryxdesign/core",
+  "version": "0.6.3-vendored.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Project-local compiled Astryx components from the Meta distribution.",
+  "exports": {
+    ".": {
+      "types": "./components.d.ts",
+      "import": "./components.js"
+    },
+    "./Button": {
+      "types": "./components.d.ts",
+      "import": "./components.js"
+    },
+    "./Badge": {
+      "types": "./components.d.ts",
+      "import": "./components.js"
+    },
+    "./CheckboxInput": {
+      "types": "./components.d.ts",
+      "import": "./components.js"
+    },
+    "./astryx.css": "./astryx.css",
+    "./reset.css": "./reset.css",
+    "./theme.css": "./theme.css"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "node",
+      "args": [
+        "frontend/node_modules/playwright-core/cli.js",
+        "mcp",
+        "--browser", "chrome",
+        "--headless",
+        "--isolated",
+        "--no-webmcp",
+        "--output-dir", ".local/playwright-mcp"
+      ]
+    }
+  }
+}

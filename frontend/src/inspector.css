@@ -1,0 +1,499 @@
+/* Inspector, file viewers and native dialogs */
+.inspector {
+  --inspect-gutter: var(--spacing-4);
+  width: clamp(300px, 25vw, 390px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--top-height));
+  position: sticky;
+  top: var(--top-height);
+  background: var(--surface);
+  border-inline-start: 1px solid var(--border);
+}
+.inspect-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1;
+}
+.inspect-top,
+.inspect-top > span,
+.section-title,
+.inspect-links,
+.rating-row,
+.dialog-surface > header,
+.dialog-actions,
+.related-row,
+.path-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inspect-top {
+  min-height: 52px;
+  padding-block: var(--spacing-2);
+  padding-inline: var(--inspect-gutter);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.inspect-heading,
+.inspect-edit,
+.inspect-block {
+  padding-block: var(--spacing-4);
+  padding-inline: var(--inspect-gutter);
+}
+.inspect-heading small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.inspect-heading small b {
+  font-family: var(--mono);
+}
+.inspect-heading h2,
+.dialog-surface h2 {
+  font-size: 21px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.inspect-heading h2 {
+  margin-block-start: var(--spacing-1-5);
+}
+.inspect-tabs {
+  margin-inline: var(--inspect-gutter);
+}
+.inspect-tabs .segments,
+.import-modes .segments {
+  width: 100%;
+}
+.inspect-preview,
+.model-preview,
+.code-preview {
+  position: relative;
+  margin-block: var(--spacing-3);
+  margin-inline: var(--inspect-gutter);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+.inspect-preview {
+  height: 175px;
+}
+.inspect-preview img {
+  object-fit: contain;
+}
+.inspect-audio {
+  margin-block: var(--spacing-3);
+  margin-inline: var(--inspect-gutter);
+}
+.model-preview,
+.model-stage {
+  min-height: 220px;
+}
+.model-availability {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  min-block-size: inherit;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+.model-availability p { margin: 0; }
+.inline-model .model-availability { block-size: 100%; overflow: auto; }
+.model-stage {
+  height: 100%;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 40%, #474747, #242424);
+  color: #f5f5f5;
+}
+.model-stage button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: #202020;
+  color: #f5f5f5;
+  border: 1px solid #666;
+  border-radius: 6px;
+}
+.code-preview {
+  padding: 12px;
+  overflow: auto;
+  max-height: 240px;
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+}
+.syntax-comment {
+  color: var(--text-secondary);
+}
+.syntax-keyword {
+  font-weight: 700;
+}
+.syntax-string {
+  color: light-dark(#664789, #d6bdef);
+}
+.syntax-number {
+  color: light-dark(#775120, #e4c39d);
+}
+.rating-row {
+  padding-block-end: var(--spacing-3);
+  padding-inline: var(--inspect-gutter);
+  border-block-end: 1px solid var(--border);
+}
+.rating-row small,
+.structured-form small,
+.inspect-edit small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.stars {
+  display: flex;
+  margin-top: 4px;
+}
+.stars button {
+  background: none;
+  border: 0;
+  padding: 3px;
+  color: var(--accent-strong);
+}
+.fav-detail,
+.zoom-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+}
+.fav-detail.active {
+  color: var(--foreground);
+}
+.zoom-btn {
+  position: absolute;
+  inset-block-end: var(--spacing-2);
+  inset-inline-end: var(--spacing-2);
+}
+.inspect-block {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.inspect-block h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.inspect-block p {
+  margin-block: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.section-title {
+  margin-bottom: 9px;
+}
+.meta {
+  margin: 9px 0 0;
+  font-size: 12px;
+}
+.meta > div {
+  display: grid;
+  grid-template-columns: minmax(55px, 1fr) 1.8fr;
+  gap: 10px;
+  margin-block: 5px;
+}
+.meta dt {
+  color: var(--text-secondary);
+}
+.meta dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.path-line {
+  background: var(--surface-muted);
+  border-radius: 8px;
+  margin-top: 10px;
+  padding: 7px;
+}
+.path-line code {
+  font: 11px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.inspect-links {
+  padding-block: var(--spacing-3);
+  padding-inline: var(--inspect-gutter);
+}
+.inspect-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.danger {
+  color: var(--danger);
+}
+.related-row {
+  padding: 11px 0;
+  width: 100%;
+  text-align: start;
+  font-size: 13px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+}
+.related-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.related-row small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.checker {
+  background-color: var(--surface);
+  background-image: conic-gradient(
+    var(--surface-muted) 25%,
+    transparent 0 50%,
+    var(--surface-muted) 0 75%,
+    transparent 0
+  );
+  background-size: 14px 14px;
+}
+.inspector .error {
+  margin-block: var(--spacing-2);
+  margin-inline: var(--inspect-gutter);
+}
+.atlas-dialog,
+.ad-dialog {
+  inline-size: min(510px, calc(100% - 2 * var(--gutter)));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--spacing-4));
+  margin: auto;
+  overflow: visible;
+}
+.dialog-surface {
+  max-block-size: calc(100dvh - 2 * var(--spacing-4));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--dialog-gutter);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+}
+.dialog-surface > header {
+  margin-bottom: 15px;
+}
+.dialog-surface h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.dialog-surface p {
+  line-height: 1.65;
+}
+.atlas-dialog p {
+  color: var(--text-secondary);
+}
+.structured-form,
+.inspect-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.structured-form label,
+.inspect-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+:is(.structured-form, .inspect-edit) :is(input, select, textarea) {
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6px 9px;
+  min-width: 0;
+  min-height: 35px;
+}
+:is(.structured-form, .inspect-edit, .ad-form, .ad-page)
+  :is(input, textarea):focus {
+  border-color: var(--foreground);
+}
+.inspect-edit textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.structured-form label.check-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+.check-label input {
+  min-height: 0;
+}
+.structured-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.structured-form legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.choice-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+}
+.choice-list button[aria-pressed="true"] {
+  color: var(--control-glyph);
+  background: var(--control-on);
+  border-color: var(--control-on);
+}
+.filter-tag-fields {
+  display: grid;
+  gap: 6px;
+  margin-top: 7px;
+}
+.filter-tag-fields label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 3.75rem) minmax(0, 1fr);
+}
+.filter-tag-fields b {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.form-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-2);
+}
+.dialog-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-block-start: var(--spacing-1-5);
+}
+.rule-builder {
+  border: 1px solid var(--border);
+  padding: var(--spacing-2);
+  border-radius: 9px;
+}
+.rule-builder summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.rule-builder summary svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline: var(--spacing-1);
+}
+.rule-builder[open] > summary,
+.rule-builder > .rule-group {
+  margin-block-end: var(--spacing-2);
+}
+.rule-group {
+  container: condition-group / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-2);
+}
+.rule-group > .rule-group {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: var(--spacing-3);
+}
+@container condition-group (max-width: 20rem) {
+  .rule-group > .rule-group {
+    /* Stop accumulating indent once the controls need the full row. */
+    border-inline-start: 0;
+    padding-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+    padding-block-start: var(--spacing-2);
+  }
+}
+.rule-header,
+.rule-line,
+.rule-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1-5);
+}
+:is(.rule-header, .rule-line) > .icon-button {
+  margin-inline-start: auto;
+}
+.rule-group :is(input, select) {
+  max-inline-size: 100%;
+  font-size: 12px;
+  min-block-size: var(--spacing-7);
+  padding: var(--spacing-0-5) var(--spacing-1);
+}
+.rule-line > input {
+  flex: 1 1 5rem;
+}
+.rule-builder code {
+  display: block;
+  font-size: 11px;
+  margin-block-end: var(--spacing-2);
+  overflow-wrap: anywhere;
+}
+.atlas-dialog:has(.texture-zoom) {
+  inline-size: min(880px, calc(100% - 2 * var(--gutter)));
+}
+.texture-zoom {
+  max-height: 65dvh;
+  overflow: auto;
+  min-height: 140px;
+  text-align: center;
+}
+.texture-zoom img {
+  margin: auto;
+  vertical-align: middle;
+}
+.image-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.image-tools .quiet-button {
+  min-height: 28px;
+  padding-inline: 7px;
+}
+.image-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.image-size {
+  text-align: right;
+  margin-top: 6px;
+  font: 11px var(--mono);
+}

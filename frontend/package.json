@@ -1,0 +1,34 @@
+{
+  "name": "game-database-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && esbuild src/model-thumbnail.js --bundle --minify --outfile=dist/model-thumbnail.js",
+    "pretest:e2e": "npm run build && cargo build --locked --bin game-database",
+    "test:e2e": "playwright test --project=integration",
+    "pretest:ui": "npm run build",
+    "test:ui": "playwright test --project=ui"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "file:vendor/astryx",
+    "@tanstack/react-query": "5.101.0",
+    "@tanstack/react-virtual": "3.14.9",
+    "lucide-react": "0.468.0",
+    "motion": "13.5.1",
+    "playwright-core": "1.64.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  }
+}
