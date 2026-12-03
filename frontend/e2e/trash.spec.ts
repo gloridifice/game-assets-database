@@ -1,6 +1,32 @@
 import { access, copyFile, rename } from "node:fs/promises";
 import { expect, test } from "./fixtures";
 
+for (const legacy of [true, false]) {
+  test(`collection trash explains ${legacy ? "an outdated backend" : "a stale selection"}`, async ({ page, mockApi }) => {
+    test.skip(!mockApi, "Exercises the browser against two distinct HTTP 404 responses");
+    await page.route(/\/api\/collections\?/, route => route.fulfill({
+      json: [{ id: 1, name: "Harbor", count: 0, tags: [], cover_count: 0, primary_cover_id: null }],
+    }));
+    await page.route("**/api/trash/move", route => route.fulfill({
+      status: 404, json: { error: legacy ? "未找到该资源" : "Record not found" },
+    }));
+    await page.route("**/api/trash", route => route.fulfill({ status: legacy ? 404 : 200 }));
+
+    await page.goto("/#collections");
+    await page.getByRole("button", { name: "多选合集", exact: true }).click();
+    const pick = page.getByRole("button", { name: "选择合集 Harbor", exact: true });
+    await pick.click();
+    await page.getByRole("button", { name: "回收", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "移到回收站" });
+    await dialog.getByRole("button", { name: "确认移入" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(legacy
+      ? "当前后端不支持回收站。请更新并重启后端，然后刷新页面。"
+      : "部分选中记录已不在库中，本次未移动任何记录。请刷新页面后重新选择。");
+    await dialog.getByRole("button", { name: "返回多选" }).click();
+    await expect(pick).toHaveAttribute("aria-pressed", "true");
+  });
+}
+
 test("collection picking keeps keyboard picks across filters and copies only ordered names and IDs", async ({ page, context, catalogURL, request, mockApi }) => {
   test.skip(mockApi, "Uses isolated collection records and a real clipboard");
   await page.setViewportSize({ width: 360, height: 760 });
@@ -60,12 +86,16 @@ test("collection picking keeps keyboard picks across filters and copies only ord
   await picker.click();
   await expect(chooseAlpha).toHaveAttribute("aria-pressed", "false");
   await chooseAlpha.click();
+  await search.fill("Beta");
+  await chooseBeta.click();
   await recycle.click();
   await page.getByRole("dialog", { name: "移到回收站" }).getByRole("button", { name: "确认移入" }).click();
-  await expect(card).toHaveCount(0);
-  await expect(page.getByText("已将 1 个合集移到回收站")).toBeVisible();
+  await expect(page.getByText("已将 2 个合集移到回收站")).toBeVisible();
+  await search.fill("Pick ");
+  await expect(page.getByText("没有匹配的合集")).toBeVisible();
   await page.getByRole("button", { name: "打开导航" }).click();
   await page.getByRole("button", { name: "回收站", exact: true }).click();
+  await expect(page.getByRole("button", { name: "还原 Pick Beta", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "还原 Pick Alpha", exact: true }).click();
   await expect(page.getByText("已还原「Pick Alpha」")).toBeVisible();
 });

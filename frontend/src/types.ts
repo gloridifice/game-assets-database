@@ -129,6 +129,11 @@ export function formatDate(input: string | number | undefined) {
     ? String(input)
     : date.toLocaleDateString("zh-CN");
 }
+export class HttpError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (typeof init.body === "string" && !headers.has("Content-Type"))
@@ -142,7 +147,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     } catch {
       /* Plain text response. */
     }
-    throw new Error(message || `HTTP ${response.status}`);
+    throw new HttpError(response.status, message || `HTTP ${response.status}`);
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;

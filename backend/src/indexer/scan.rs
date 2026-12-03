@@ -121,7 +121,8 @@ pub(super) fn inventory(root: &Root, data_dir: &Path) -> Result<Inventory> {
             if matches!(
                 name.as_ref(),
                 ".git" | ".godot" | ".previews" | "node_modules" | "target" | "__pycache__"
-            ) || name.ends_with(".tmp")
+            ) || name.starts_with(".asset-atlas-purge-")
+                || name.ends_with(".tmp")
                 || name.ends_with(".swp")
             {
                 return false;

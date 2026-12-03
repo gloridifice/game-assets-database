@@ -15,7 +15,7 @@ For frontend development, run `cargo run --locked -- serve` in one terminal on t
 
 ## Regression Tests
 
-Treat `data/` as the real catalog. Test imports, rescans, backup and restore, and bulk edits against a temporary `GAME_DATABASE_DATA_DIR` with sample files. The integration fixture already isolates its database and copies the sample assets.
+Treat `data/` as the real catalog. Test imports, rescans, backup and restore, and bulk edits against a temporary `GAME_DATABASE_DATA_DIR` with sample files. The integration fixture isolates its database and copies the synthetic Harbor assets in `examples/`. Linux and WSL 2 prerequisites are in the [Linux setup guide](linux-setup.md).
 
 | Command | What it verifies |
 | --- | --- |

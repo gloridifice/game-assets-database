@@ -43,10 +43,12 @@ If MCP is enabled, use the same data directory for MCP and the web server. When 
 On Windows, [build Asset Atlas from source](#build-from-source), then run this from the repository root in PowerShell:
 
 ```powershell
-.\Start-AssetAtlas.ps1
+.\target\release\game-database.exe serve
 ```
 
-Open the URL printed by the script. Choose **导入资产 → 本地目录** (Import Assets → Local Folder), enter the path to your asset folder, and click **添加并扫描** (Add and Scan).
+On Linux or WSL 2, follow the [Linux setup guide](doco/guides/linux-setup.md) and run `./target/release/game-database serve`.
+
+Open <http://127.0.0.1:4317/>. Choose **导入资产 → 本地目录** (Import Assets → Local Folder), enter the path to your asset folder, and click **添加并扫描** (Add and Scan).
 
 ### Update
 
@@ -80,3 +82,4 @@ For CLI help, run `.\target\release\game-database.exe --help`. For model convers
 - [Development and verification](doco/guides/development.md)
 - [Architecture and current specifications](doco/architecture.md)
 - [Windows setup, troubleshooting, and MCP registration](doco/guides/windows-setup.md)
+- [Linux and WSL 2 setup](doco/guides/linux-setup.md)

@@ -43,10 +43,12 @@ MCP を有効にする場合は、Web サーバーと同じデータディレク
 Windows で Asset Atlas を[ソースからビルド](#ソースからビルド)した後、リポジトリのルートで PowerShell を開き、次のコマンドを実行します。
 
 ```powershell
-.\Start-AssetAtlas.ps1
+.\target\release\game-database.exe serve
 ```
 
-スクリプトが表示した URL を開きます。**导入资产 → 本地目录**（アセットをインポート → ローカルフォルダー）を選び、アセットが入ったフォルダーのパスを入力して **添加并扫描**（追加してスキャン）をクリックします。
+Linux または WSL 2 では、[Linux セットアップガイド](../doco/guides/linux-setup.md)に従ってビルドし、`./target/release/game-database serve` を実行します。
+
+<http://127.0.0.1:4317/> を開きます。**导入资产 → 本地目录**（アセットをインポート → ローカルフォルダー）を選び、アセットが入ったフォルダーのパスを入力して **添加并扫描**（追加してスキャン）をクリックします。
 
 ### 更新
 
@@ -80,3 +82,4 @@ cargo build --release --locked
 - [開発と検証](../doco/guides/development.md)
 - [アーキテクチャと現行仕様](../doco/architecture.md)
 - [Windows のセットアップ、トラブルシューティング、MCP の登録](../doco/guides/windows-setup.md)
+- [Linux と WSL 2 のセットアップ](../doco/guides/linux-setup.md)

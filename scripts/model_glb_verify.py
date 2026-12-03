@@ -159,6 +159,19 @@ class HTTP:
             require(time.monotonic() < until, (aid,state,result))
             time.sleep(.25)
 
+    def thumbnail(self, aid, previous=None):
+        until = time.monotonic() + 40
+        while True:
+            asset = self.send(f'/api/assets/{aid}')
+            url = asset['preview_url']
+            if url and url != previous:
+                image = self.send(url, raw=True)
+                require(image[:4] == b'RIFF' and image[8:12] == b'WEBP', (aid, url, image[:12]))
+                return url, image
+            require(asset['metadata'].get('model_thumbnail') != 'failed' and time.monotonic() < until,
+                    ('thumbnail not generated', aid, url, previous))
+            time.sleep(.25)
+
 
 @contextlib.contextmanager
 def server(binary, env):
@@ -271,6 +284,15 @@ def main():
                 result = http.glb(ids[name],'failed')
                 require(cause.lower() in result['error'].lower(), result)
             require(http.glb(ids['unsupported'])['state'] == 'unavailable','unexpected STL conversion')
+            source_id = ids['source']
+            url, image = http.thumbnail(source_id)
+            for aid in (*models.values(), ids['native'], ids['fixture']):
+                http.thumbnail(aid)
+            require(not http.send(f'/api/assets/{ids["outside"]}')['preview_url'], 'failed OBJ got a preview')
+            (root/'source.obj').write_bytes(TRIANGLE.replace(b'v 1 0 0', b'v 4 0 0'))
+            http.send('/api/import/path',{'path':str(root)})
+            require(http.thumbnail(source_id, previous=url)[1] != image, 'OBJ thumbnail kept the previous geometry')
+            (root/'source.obj').write_bytes(originals['source.obj'])
             fid = ids['fixture']
             before = http.glb(fid)['revision']
             (root/'fixture.bin').write_bytes(struct.pack('<f', 3) + originals['fixture.bin'][4:])

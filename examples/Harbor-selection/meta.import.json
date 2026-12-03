@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Harbor selection",
+  "license": {"type":"Unknown","statement":""},
+  "collection_tags": ["theme:coast"],
+  "covers": ["cover.png"],
+  "assets": [
+    { "path": "harbor.gdshader", "tags": ["water"] }
+  ]
+}

@@ -6,8 +6,8 @@ import { RotateCcw, Trash2 } from "lucide-react";
 import { WorkspaceHeading } from "./ui/WorkspaceHeading";
 import { Empty, Modal } from "./widgets";
 import { api } from "./types";
+import type { TrashSelection as Selection } from "./trashApi";
 
-type Selection = { assets?: number[]; collections?: number[] };
 type Item = { kind: "asset" | "collection"; id: number; name: string; moved_at: string; cause: number | null };
 type TrashList = { items: Item[]; pending: { selection: Selection } | null };
 type Preview = {

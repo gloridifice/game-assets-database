@@ -8,7 +8,8 @@ const browser = await chromium.launch({channel: process.platform === 'win32' ? '
   executablePath:process.env.GAME_DATABASE_CHROME_PATH || undefined, chromiumSandbox:true, args:['--enable-unsafe-swiftshader']});
 process.stdin.on('end', () => void browser.close());
 for await (const line of createInterface({input:process.stdin})) {
-  const id = Number(line);
+  const request = JSON.parse(line);
+  const {id, derivative} = typeof request === 'number' ? {id: request, derivative: false} : request;
   const context = await browser.newContext({serviceWorkers:'block'});
   try {
     const page = await context.newPage();
@@ -19,8 +20,10 @@ for await (const line of createInterface({input:process.stdin})) {
         if (u.origin !== origin) return await route.abort();
         if (u.pathname === '/') return await route.fulfill({contentType:'text/html',body:'<!doctype html><title>Model preview</title>'});
         if (!u.pathname.startsWith('/model/')) return await route.abort();
-        const query = u.pathname === '/model/main' ? '' : '?path='+encodeURIComponent(decodeURIComponent(u.pathname.slice(7)));
-        const response = await fetch(`${server}/api/assets/${id}/file${query}`, {redirect:'error', signal:AbortSignal.timeout(10000)});
+        const main = u.pathname === '/model/main';
+        if (derivative && !main) return await route.abort(); // A converted GLB is self-contained.
+        const source = derivative ? 'model-glb' : main ? 'file' : 'file?path='+encodeURIComponent(decodeURIComponent(u.pathname.slice(7)));
+        const response = await fetch(`${server}/api/assets/${id}/${source}`, {redirect:'error', signal:AbortSignal.timeout(10000)});
         const n = Number(response.headers.get('content-length') ?? NaN);
         if (!response.ok || !Number.isSafeInteger(n) || n <= 0 || (budget -= n) < 0) { await response.body?.cancel(); return await route.abort(); }
         await route.fulfill({body:Buffer.from(await response.arrayBuffer()),contentType:'application/octet-stream'});

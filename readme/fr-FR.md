@@ -43,10 +43,12 @@ Si MCP est activé, utilise le même répertoire de données pour MCP et le serv
 Sous Windows, [compilez Asset Atlas depuis les sources](#compiler-depuis-les-sources), puis lancez cette commande dans PowerShell depuis la racine du dépôt :
 
 ```powershell
-.\Start-AssetAtlas.ps1
+.\target\release\game-database.exe serve
 ```
 
-Ouvrez l’URL affichée par le script. Choisissez **导入资产 → 本地目录** (Importer des ressources → Dossier local), saisissez le chemin du dossier et cliquez sur **添加并扫描** (Ajouter et analyser).
+Sous Linux ou WSL 2, suivez le [guide Linux](../doco/guides/linux-setup.md), puis lancez `./target/release/game-database serve`.
+
+Ouvrez <http://127.0.0.1:4317/>. Choisissez **导入资产 → 本地目录** (Importer des ressources → Dossier local), saisissez le chemin du dossier et cliquez sur **添加并扫描** (Ajouter et analyser).
 
 ### Mise à jour
 
@@ -80,3 +82,4 @@ Pour l’aide en ligne de commande, lancez `.\target\release\game-database.exe -
 - [Développement et vérification](../doco/guides/development.md)
 - [Architecture et spécifications en vigueur](../doco/architecture.md)
 - [Configuration sous Windows, dépannage et enregistrement MCP](../doco/guides/windows-setup.md)
+- [Configuration sous Linux et WSL 2](../doco/guides/linux-setup.md)

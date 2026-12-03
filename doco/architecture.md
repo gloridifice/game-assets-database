@@ -43,4 +43,5 @@ When run from the source workspace, the catalog defaults to `data/catalog.sqlite
 ## Guides
 
 - [Windows Setup and Operation](guides/windows-setup.md)
+- [Linux and WSL 2 Setup](guides/linux-setup.md)
 - [Development and Verification](guides/development.md)

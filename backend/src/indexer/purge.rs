@@ -286,18 +286,21 @@ fn effects(
             })
         })
         .collect::<Result<Vec<_>>>()?;
-    // NTFS short or alternate names can refer to an existing directory entry without
-    // increasing its link count. Compare the surviving registered uses by identity too.
+    // Alternate names (including Linux bind mounts) can share an identity without
+    // increasing the link count. Match surviving references by identity as well.
+    let has_targets = files.iter().any(|f| f.identity.is_some());
+    #[cfg(windows)]
     let target_drives: BTreeSet<_> = files
         .iter()
         .filter(|f| f.identity.is_some())
         .filter_map(|f| drive(&f.path))
         .collect();
     let mut used_ids = BTreeSet::new();
-    for path in references
-        .values()
-        .filter(|p| drive(p).is_some_and(|d| target_drives.contains(&d)))
-    {
+    for path in references.values().filter(|_| has_targets) {
+        #[cfg(windows)]
+        if !drive(path).is_some_and(|d| target_drives.contains(&d)) {
+            continue;
+        }
         if let Some(key) = purge_file::reference_id(Path::new(path))
             .with_context(|| format!("Cannot verify a surviving reference: {path}"))?
         {
@@ -318,6 +321,7 @@ fn effects(
     Ok(files)
 }
 
+#[cfg(windows)]
 fn drive(path: &str) -> Option<u8> {
     let bytes = path.as_bytes();
     (bytes.get(1) == Some(&b':') && bytes.first().is_some_and(u8::is_ascii_alphabetic))

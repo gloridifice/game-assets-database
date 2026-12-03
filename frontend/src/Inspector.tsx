@@ -26,6 +26,7 @@ import {
 } from "./types";
 import {LicenseDetails, LicenseFields, unknownLicense} from './LicenseFields';
 import { Action, Art, Modal } from "./widgets";
+import { moveToTrash } from "./trashApi";
 import { DockedPanel } from "./ui/Panels";
 import { AudioCard, pauseAssetAudio } from './AudioCard';
 import { SegmentedControl } from "./ui/SegmentedControl";
@@ -215,12 +216,13 @@ export default function Inspector({
   }
   async function del() {
     setBusy(true);
+    setError("");
     try {
-      await api("/api/assets/" + asset.id, { method: "DELETE" });
+      await moveToTrash({ assets: [asset.id] });
       onDeleted();
       onNotify("资产已移到回收站");
     } catch (e) {
-      setError(String(e));
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
       setRemove(false);

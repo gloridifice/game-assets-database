@@ -134,7 +134,7 @@ async fn ordinary_delete_hides_records_and_collection_purge_preserves_survivor_l
     );
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 #[tokio::test]
 async fn purge_removes_managed_but_only_opted_in_exclusive_originals() {
     let f = Fixture::new().await;
@@ -310,7 +310,7 @@ async fn purge_removes_managed_but_only_opted_in_exclusive_originals() {
     );
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 #[tokio::test]
 async fn purge_does_not_unlink_a_hard_link_or_a_disguised_database_backup() {
     let f = Fixture::new().await;

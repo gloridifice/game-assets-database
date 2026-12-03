@@ -1,0 +1,1 @@
+这是随包附带的制作笔记，未列入 meta.import.json 的 assets，不会出现在资产库。

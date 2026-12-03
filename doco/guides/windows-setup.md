@@ -8,7 +8,13 @@ Back up the catalog and keep copies of any original assets and uploads you need.
 
 ## Start and Check the Server
 
-[Start-AssetAtlas.ps1](../../Start-AssetAtlas.ps1) reuses a service if its health endpoint already returns `ok`. Otherwise, it uses the first executable found in `.local/bin/`, `target/release/`, or `target/debug/`. The default address is `http://127.0.0.1:4317/`; use `.\Start-AssetAtlas.ps1 -Port 4318` for another port. Logs are under `logs/` in the data directory (`data/logs/` by default).
+After building, start the release binary from the repository root:
+
+```powershell
+.\target\release\game-database.exe serve
+```
+
+Open <http://127.0.0.1:4317/>. The server runs in the foreground and logs to the terminal. Press `Ctrl+C` to stop it. Rebuilding does not replace a running process; stop the old server before launching a new build.
 
 If the page does not open, check the health endpoint from the same machine, substituting the port you selected:
 
@@ -18,14 +24,14 @@ If the page does not open, check the health endpoint from the same machine, subs
 
 If the health check returns `ok` but the browser still times out, check its proxy settings.
 
-To verify a particular build, launch that binary directly on a free port instead of using the script. For example, to check the release build:
+To start on a different port, set `GAME_DATABASE_ADDR` in the same PowerShell session:
 
 ```powershell
 $env:GAME_DATABASE_ADDR = '127.0.0.1:4318'
 .\target\release\game-database.exe serve
 ```
 
-Confirm the process is listening on the chosen port, check `/api/health` on that port, then open the home page in the browser. Stop the foreground process with `Ctrl+C`.
+Use the chosen port in the health check and browser URL. To restore the default for later launches in that session, run `Remove-Item Env:GAME_DATABASE_ADDR`.
 
 See [deployment and data boundaries](../architecture.md#deployment-and-data-boundaries) for runtime settings.
 

@@ -1,10 +1,10 @@
-//! File identity and unlink on the same handle. A metadata check followed by a
-//! path-based remove_file would leave a window for replacing the name or a parent.
+//! Verify identity before deletion. Windows deletes by handle; Linux moves the
+//! entry to a private directory on the same filesystem and verifies it again.
 use std::{fs, io, path::Path};
 
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub(super) struct Identity {
-    volume: u32,
+    volume: u64,
     file: u64,
     created: u64,
     modified: u64,
@@ -12,25 +12,49 @@ pub(super) struct Identity {
     digest: String,
 }
 
-type FileKey = (u32, u64);
+type FileKey = (u64, u64);
 impl Identity {
     pub(super) fn file_key(&self) -> FileKey {
         (self.volume, self.file)
     }
 }
 
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
 pub(super) enum Probe {
     Missing,
     Protected(&'static str),
     File(Identity),
 }
 
+#[cfg(any(windows, target_os = "linux"))]
+fn verified_hash(file: &fs::File) -> io::Result<Option<String>> {
+    use io::Read;
+    let mut reader = io::BufReader::new(file);
+    let mut header = [0; 16];
+    let mut n = 0;
+    while n < header.len() {
+        let count = reader.read(&mut header[n..])?;
+        if count == 0 {
+            break;
+        }
+        n += count;
+    }
+    if &header == b"SQLite format 3\0"
+        || matches!(header[..4], [0x37, 0x7f, 0x06, 0x82 | 0x83])
+        || header.starts_with(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7])
+    {
+        return Ok(None);
+    }
+    let mut hash = blake3::Hasher::new();
+    hash.update(&header[..n]);
+    io::copy(&mut reader, &mut hash)?;
+    Ok(Some(hash.finalize().to_hex().to_string()))
+}
+
 #[cfg(windows)]
 mod platform {
     use super::*;
     use std::{
-        io::Read,
         os::windows::{ffi::OsStringExt, fs::OpenOptionsExt, io::AsRawHandle},
         path::{Component, Prefix},
     };
@@ -155,7 +179,7 @@ mod platform {
                 == 0)
                 .then(|| {
                     (
-                        stat.dwVolumeSerialNumber,
+                        u64::from(stat.dwVolumeSerialNumber),
                         wide(stat.nFileIndexHigh, stat.nFileIndexLow),
                     )
                 }),
@@ -206,27 +230,11 @@ mod platform {
                 None,
             ));
         }
-        let mut reader = io::BufReader::new(&file);
-        let mut header = [0; 16];
-        let mut n = 0;
-        while n < header.len() {
-            let count = reader.read(&mut header[n..])?;
-            if count == 0 {
-                break;
-            }
-            n += count;
-        }
-        if &header == b"SQLite format 3\0"
-            || matches!(header[..4], [0x37, 0x7f, 0x06, 0x82 | 0x83])
-            || header.starts_with(&[0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7])
-        {
+        let Some(digest) = verified_hash(&file)? else {
             return Ok((Probe::Protected("SQLite database or recovery file"), None));
-        }
-        let mut hash = blake3::Hasher::new();
-        hash.update(&header[..n]);
-        io::copy(&mut reader, &mut hash)?;
+        };
         let identity = Identity {
-            volume: stat.dwVolumeSerialNumber,
+            volume: u64::from(stat.dwVolumeSerialNumber),
             file: wide(stat.nFileIndexHigh, stat.nFileIndexLow),
             created: wide(
                 stat.ftCreationTime.dwHighDateTime,
@@ -237,7 +245,7 @@ mod platform {
                 stat.ftLastWriteTime.dwLowDateTime,
             ),
             size: wide(stat.nFileSizeHigh, stat.nFileSizeLow),
-            digest: hash.finalize().to_hex().to_string(),
+            digest,
         };
         Ok((
             Probe::File(identity),
@@ -289,7 +297,11 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+#[path = "purge_linux.rs"]
+mod platform;
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod platform {
     use super::*;
     pub(in super::super) struct Pinned;

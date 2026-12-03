@@ -43,10 +43,12 @@ https://github.com/gloridifice/game-assets-database.git
 在 Windows 上[从源码构建](#从源码构建) Asset Atlas 后，在仓库根目录打开 PowerShell 并运行：
 
 ```powershell
-.\Start-AssetAtlas.ps1
+.\target\release\game-database.exe serve
 ```
 
-打开脚本输出的网址。选择 **导入资产 → 本地目录**，填入资产所在的目录路径，再点击 **添加并扫描**。
+在 Linux 或 WSL 2 上，按 [Linux 设置指南](../doco/guides/linux-setup.md) 构建并运行 `./target/release/game-database serve`。
+
+打开 <http://127.0.0.1:4317/>。选择 **导入资产 → 本地目录**，填入资产所在的目录路径，再点击 **添加并扫描**。
 
 ### 更新
 
@@ -80,3 +82,4 @@ cargo build --release --locked
 - [开发与验证](../doco/guides/development.md)
 - [架构与现行规格](../doco/architecture.md)
 - [Windows 设置、故障排查和 MCP 注册](../doco/guides/windows-setup.md)
+- [Linux 和 WSL 2 设置](../doco/guides/linux-setup.md)

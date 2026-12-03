@@ -21,6 +21,7 @@ import {
   type Permission,
   type TagCount,
 } from "./types";
+import { moveToTrash } from "./trashApi";
 import { useCollectionDetail } from './useCollectionMembers';
 import { LicenseFields, LicenseStatement, PermissionFilter, licenseTypeLabel, permissions, unknownLicense } from "./LicenseFields";
 import "./collections.css";
@@ -48,7 +49,7 @@ function CollectionEditor({
   const mutation = useMutation({
     mutationFn: (remove: boolean) =>
       remove
-        ? api(collectionPath(record!.id), { method: "DELETE" })
+        ? moveToTrash({ collections: [record!.id] })
         : api(record ? collectionPath(record.id) : "/api/collections", {
             method: record ? "PUT" : "POST",
             body: JSON.stringify({ name: name.trim(), tags: tagsFrom(labels), license }),
@@ -241,9 +242,7 @@ export function CollectionDirectory({
   const count = picks?.size ?? 0;
   const reduce = useReducedMotion();
   const move = useMutation({
-    mutationFn: (collections: number[]) => api("/api/trash/move", {
-      method: "POST", body: JSON.stringify({ collections }),
-    }),
+    mutationFn: (collections: number[]) => moveToTrash({ collections }),
     onSuccess: async (_data, ids) => {
       setConfirm(false);
       setPicks(null);

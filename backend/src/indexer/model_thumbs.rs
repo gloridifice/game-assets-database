@@ -24,12 +24,17 @@ impl Renderer {
         let output = BufReader::new(child.stdout.take().unwrap()).lines();
         Ok(Self { child, output })
     }
-    async fn render(&mut self, id: i64) -> Result<Vec<u8>> {
+    async fn render(&mut self, id: i64, derivative: bool) -> Result<Vec<u8>> {
+        let request = if derivative {
+            json!({"id": id, "derivative": true})
+        } else {
+            json!(id)
+        };
         self.child
             .stdin
             .as_mut()
             .unwrap()
-            .write_all(format!("{id}\n").as_bytes())
+            .write_all(format!("{request}\n").as_bytes())
             .await?;
         let reply = self
             .output
@@ -51,6 +56,14 @@ impl Renderer {
     }
 }
 
+const READY_GLB_CHECKSUM: &str = "SELECT checksum FROM model_glb_derivatives WHERE asset_id=? AND state='ready' AND checksum IS NOT NULL";
+
+fn derivative_revision(checksum: &str) -> String {
+    blake3::hash(format!("v1:glb-derivative:{checksum}").as_bytes())
+        .to_hex()
+        .to_string()
+}
+
 impl Indexer {
     fn model_image(&self, id: i64, revision: &str) -> Result<PathBuf> {
         ensure!(
@@ -62,7 +75,11 @@ impl Indexer {
             .join("thumbnails")
             .join(format!("model-{id}-{revision}.webp")))
     }
-    pub(super) async fn cached_model_thumbnail(&self, id: i64) -> Result<Option<PathBuf>> {
+    pub(super) async fn cached_model_thumbnail(
+        &self,
+        id: i64,
+        format: &str,
+    ) -> Result<Option<PathBuf>> {
         let rev: Option<String> = sqlx::query_scalar(
             "SELECT revision FROM model_thumbnails WHERE asset_id=? AND status='ready'",
         )
@@ -70,6 +87,15 @@ impl Indexer {
         .fetch_optional(self.pool())
         .await?;
         if let Some(rev) = rev {
+            if !matches!(format, "glb" | "gltf") {
+                let checksum: Option<String> = sqlx::query_scalar(READY_GLB_CHECKSUM)
+                    .bind(id)
+                    .fetch_optional(self.pool())
+                    .await?;
+                if !checksum.is_some_and(|checksum| derivative_revision(&checksum) == rev) {
+                    return Ok(None);
+                }
+            }
             let path = self.model_image(id, &rev)?;
             if path.is_file() {
                 return Ok(Some(path));
@@ -117,10 +143,14 @@ impl Indexer {
         server: &str,
         renderer: &mut Option<Renderer>,
     ) -> Result<()> {
-        let rows=sqlx::query("SELECT a.id,a.path,a.preview_url,t.revision,t.status,t.attempted,
+        let rows = sqlx::query("SELECT a.id,a.path,a.preview_url,t.revision,t.status,t.attempted,
+            a.format IN ('glb','gltf') AS native,d.checksum AS glb_checksum,
             group_concat(json_array(f.relative_path,f.role,f.checksum,f.size_bytes,f.modified_at,f.missing) ORDER BY f.relative_path,f.role) AS files
             FROM active_assets a JOIN asset_files f ON f.asset_id=a.id LEFT JOIN model_thumbnails t ON t.asset_id=a.id
-            WHERE a.kind='model' AND a.format IN ('glb','gltf') AND json_extract(a.metadata,'$.status')='available' GROUP BY a.id ORDER BY a.id").fetch_all(self.pool()).await?;
+            LEFT JOIN model_glb_derivatives d ON d.asset_id=a.id AND d.state='ready'
+            WHERE a.kind='model' AND json_extract(a.metadata,'$.status')='available'
+              AND (a.format IN ('glb','gltf') OR d.checksum IS NOT NULL OR t.asset_id IS NOT NULL)
+            GROUP BY a.id ORDER BY a.id").fetch_all(self.pool()).await?;
         for r in rows {
             let id: i64 = r.get("id");
             let url: Option<String> = r.get("preview_url");
@@ -141,9 +171,23 @@ impl Indexer {
                 }
                 continue;
             }
-            let rev = blake3::hash(format!("v1:{}", r.get::<String, _>("files")).as_bytes())
-                .to_hex()
-                .to_string();
+            let native = r.get::<bool, _>("native");
+            let checksum: Option<String> = r.get("glb_checksum");
+            let rev = if native {
+                blake3::hash(format!("v1:{}", r.get::<String, _>("files")).as_bytes())
+                    .to_hex()
+                    .to_string()
+            } else if let Some(checksum) = &checksum {
+                derivative_revision(checksum)
+            } else {
+                // The old generated image must not be used while its GLB is being replaced.
+                if let Some(url) = url.filter(|u| u.starts_with(&format!("{base}?v="))) {
+                    sqlx::query("UPDATE assets SET preview_url=NULL,metadata=json_remove(metadata,'$.model_thumbnail')
+                        WHERE id=? AND preview_url=? AND NOT EXISTS(SELECT 1 FROM model_glb_derivatives WHERE asset_id=? AND state='ready' AND checksum IS NOT NULL)")
+                        .bind(id).bind(url).bind(id).execute(self.pool()).await?;
+                }
+                continue;
+            };
             let same = r.get::<Option<String>, _>("revision").as_deref() == Some(&rev);
             let status = r.get::<Option<String>, _>("status");
             let versioned = format!("{base}?v={rev}");
@@ -170,7 +214,7 @@ impl Indexer {
                 }
                 let bytes = tokio::time::timeout(
                     Duration::from_secs(30),
-                    renderer.as_mut().unwrap().render(id),
+                    renderer.as_mut().unwrap().render(id, !native),
                 )
                 .await??;
                 let _guard = self.pause_scanning().await?;
@@ -197,7 +241,16 @@ impl Indexer {
                 Ok::<_, anyhow::Error>(())
             }
             .await;
-            let mut tx = self.pool().begin().await?;
+            let mut tx = self.pool().begin_with("BEGIN IMMEDIATE").await?;
+            if !native {
+                let current: Option<String> = sqlx::query_scalar(READY_GLB_CHECKSUM)
+                    .bind(id)
+                    .fetch_optional(&mut *tx)
+                    .await?;
+                if current != checksum {
+                    continue;
+                }
+            }
             let (status, error, url) = match result {
                 Ok(()) => ("ready", None, Some(format!("{versioned}&t={}", now()))),
                 Err(e) => {

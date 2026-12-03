@@ -233,7 +233,7 @@ impl Indexer {
             let model = self.file_path(aid, None).await?;
             let candidate = sidecar(&model);
             if !candidate.exists() {
-                return self.cached_model_thumbnail(aid).await;
+                return self.cached_model_thumbnail(aid, &asset.format).await;
             }
             let actual = candidate.canonicalize()?;
             ensure!(

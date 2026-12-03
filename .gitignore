@@ -1,6 +1,14 @@
 # Local catalog and game assets (including directory links)
 /data
-/examples
+/examples/*
+!/examples/Harbor/
+!/examples/Harbor-selection/
+/examples/Harbor/**/.previews/
+/examples/Harbor/**/.godot/
+/examples/Harbor/**/*.import
+/examples/Harbor-selection/**/.previews/
+/examples/Harbor-selection/**/.godot/
+/examples/Harbor-selection/**/*.import
 /game-samples
 
 # Build and browser-test output
@@ -13,6 +21,7 @@ playwright-report/
 
 # Local tools, caches, and logs
 /.local/
+/.opencode/skills/motion-ui/
 __pycache__/
 *.py[co]
 *.log

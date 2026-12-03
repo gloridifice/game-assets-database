@@ -496,6 +496,7 @@ dependencies = [
  "globset",
  "http-body-util",
  "image",
+ "rustix",
  "serde",
  "serde_json",
  "sqlx",
