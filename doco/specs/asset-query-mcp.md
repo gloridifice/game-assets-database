@@ -1,6 +1,6 @@
 # Asset Query MCP
 
-`game-database mcp` exchanges newline-delimited JSON-RPC messages over stdio. Clients call `initialize` before using `tools/list` to discover tools and `tools/call` to invoke them. The default tool set is read-only. Imports require explicit configuration. They query the catalog selected by `GAME_DATABASE_DATA_DIR` directly and do not require the web server. See [Windows setup](../guides/windows-setup.md#connect-mcp-in-codex) for registration. Playwright MCP is separate and drives the browser.
+`game-database mcp` exchanges newline-delimited JSON-RPC messages over stdio. Clients call `initialize` before using `tools/list` to discover tools and `tools/call` to invoke them. The default tool set is read-only. Imports require explicit configuration. They query the catalog selected by `GAME_DATABASE_DATA_DIR` directly. Only whole-catalog share imports require the web service for ZIP bytes and background work. See [Windows setup](../guides/windows-setup.md#connect-mcp-in-codex) for registration. Playwright MCP is separate and drives the browser.
 
 | Task | Tool and result |
 | --- | --- |
@@ -50,6 +50,14 @@ Set `GAME_DATABASE_MCP_IMPORT_ROOTS` on the MCP server to one or more existing a
 | `import_collection_package` | `{"path":"D:\\GameAssets\\Harbor.zip"}` imports a folder/ZIP using `meta.import.json`. An optional `manifest` selects another file within that package. See [manifest format, ZIP upload, limits and retry semantics](collection-packages.md). |
 
 Collection writes return a collection summary and scan counts. An import error is a tool result with `isError: true`; check it before consuming `structuredContent`. Use `get_collection` for ordered cover descriptors and `get_collection_cover` for image bytes.
+
+## Import a whole-catalog ZIP
+
+Use this flow only for [Asset Atlas whole-catalog share ZIPs](catalog-sharing.md). The same write opt-in makes these tools available, but a share ZIP is uploaded rather than read from an import root. Start the recipient's `serve` process with the same `GAME_DATABASE_DATA_DIR` as MCP. Use the actual Web listen URL (`GAME_DATABASE_ADDR`, default `127.0.0.1:4317`). MCP cannot export a whole-catalog share.
+
+1. Call `start_catalog_share_import` with `{"filename":"shared.zip","size":12345}` (substitute the actual byte length). Save the returned `id`. The `upload` instructions give the HTTP method, relative path, headers and maximum chunk size. Send the ZIP bytes by HTTP; do not send Base64, a file path or a source URL as tool arguments.
+2. Call `get_catalog_share_import` with `{"job_id":"<id>"}`. Resume interrupted uploads from the returned `offset`. Poll the same job after upload for validation, errors and the import preview. Jobs survive disconnect and service restart.
+3. If the task is `awaiting_confirmation`, show the preview and obtain the operator's approval. Call `confirm_catalog_share_import` with `job_id` and the current `preview_revision`. Poll for `succeeded`, `already_imported` or `failed`. If a fresh `awaiting_confirmation` preview arrives, obtain approval again. No confirmation is needed when the package was already imported.
 
 ## Search Example
 

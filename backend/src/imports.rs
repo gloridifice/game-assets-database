@@ -2,7 +2,7 @@
 //! collection, memberships, manual tags and validated cover copies commit together.
 mod package;
 pub use package::{MAX_ZIP_BYTES, import_package};
-pub(crate) use package::{asset_zip, download_model_zip, download_zip};
+pub(crate) use package::{asset_zip, download_model_zip, download_zip, relative as portable_path};
 
 use crate::{
     AppState,

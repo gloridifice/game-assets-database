@@ -37,12 +37,13 @@ function IndexView({actions,onImport,onChanged}:{actions: AdminActions;onImport:
       {roots.length ? <ul className="ad-rootlist">{roots.map(root=>{
         const busy=jobs.some(j=>j.rootId===root.id && ['running','queued'].includes(j.status))
         return <li key={root.id}><div className="ad-tileicon"><Folder size={21}/></div><div className="ad-rootinfo"><strong>{root.name}</strong><p className="ad-path">{root.path}</p>
-          <div className="ad-facts">{root.assetCount} 个资产 <span>·</span> {root.package?'仅扫描清单文件':root.recursive?'递归扫描':'仅当前目录'} <span>·</span> {root.lastScanAt?dateLabel(root.lastScanAt):'尚未完成扫描'}</div></div>
-          <div className="ad-rootactions"><Status value={root.enabled?root.status:'disabled'}/>
+          {root.status==='snapshot' ? <p>{root.assetCount} 个资产 · 整库分享快照，不重新扫描</p> :
+          <div className="ad-facts">{root.assetCount} 个资产 <span>·</span> {root.package?'仅扫描清单文件':root.recursive?'递归扫描':'仅当前目录'} <span>·</span> {root.lastScanAt?dateLabel(root.lastScanAt):'尚未完成扫描'}</div>}</div>
+          {root.status!=='snapshot' && <div className="ad-rootactions"><Status value={root.enabled?root.status:'disabled'}/>
           <button className="ad-iconbutton" title="重新扫描" aria-label={'重新扫描 '+root.name} disabled={actions.busy||busy||!root.enabled} onClick={()=>void scan(root.id)}><RefreshCw size={16}/></button>
           <button className="ad-iconbutton" title={root.enabled?'停用':'启用'} aria-label={(root.enabled?'停用 ':'启用 ')+root.name} disabled={actions.busy} onClick={()=>void actions.run(()=>adminApi('roots/'+root.id,'PATCH',{enabled:!root.enabled}),root.enabled?'已停用目录':'已启用目录')}>{root.enabled?<Pause size={15}/>:<Play size={15}/>}</button>
           <button className="ad-iconbutton" title="编辑目录" aria-label={'编辑 '+root.name} onClick={()=>setEditing(root)}><Pencil size={15}/></button>
-          <button className="ad-iconbutton" title="移除目录" aria-label={'移除 '+root.name} disabled={busy || actions.busy} onClick={()=>setRemove(root)}><Trash2 size={15}/></button></div></li>
+          <button className="ad-iconbutton" title="移除目录" aria-label={'移除 '+root.name} disabled={busy || actions.busy} onClick={()=>setRemove(root)}><Trash2 size={15}/></button></div>}</li>
       })}</ul> : <div className="ad-empty"><FolderInput size={30}/><strong>{data?'尚未添加资源目录':'正在读取目录…'}</strong>{data && <button className="ad-text" onClick={onImport}>选择本地资产路径</button>}</div>}
     </section>
     <section className="ad-block"><div className="ad-blockhead"><h2><Activity size={18}/>扫描任务</h2><select aria-label="按任务状态筛选" value={jobFilter} onChange={e=>setJobFilter(e.target.value)}><option value="">全部状态</option>{['running','queued','completed','failed','cancelled'].map(s=><option value={s} key={s}>{statusText(s)}</option>)}</select></div>
@@ -83,7 +84,7 @@ function AdminPageContents({page,onImport,onBrowse,onChanged}: AdminProps) {
   return <div className="ad-page">{actions.feedback}
     {page==='index'?<IndexView actions={actions} onImport={onImport} onChanged={onChanged}/>:
     page==='projects'?<ProjectsView actions={actions} onBrowse={onBrowse} onImport={onImport}/>:
-    page==='tags'?<TagAdmin actions={actions} onBrowse={onBrowse} onChanged={onChanged}/>:<SettingsAdmin actions={actions}/>}
+    page==='tags'?<TagAdmin actions={actions} onBrowse={onBrowse} onChanged={onChanged}/>:<SettingsAdmin actions={actions} onChanged={onChanged}/>}
   </div>
 }
 

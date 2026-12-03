@@ -44,7 +44,12 @@ impl Store {
         let legacy = snapshot.iter().any(|t| t == "asset_collections");
         let mut expected = tables.clone();
         // These additive features may be missing even in a backup with the same version.
-        for optional in ["package_sources", "model_glb_derivatives"] {
+        for optional in [
+            "package_sources",
+            "model_glb_derivatives",
+            "share_jobs",
+            "share_receipts",
+        ] {
             if !snapshot.iter().any(|t| t == optional) {
                 expected.retain(|t| t != optional);
             }
@@ -128,7 +133,7 @@ impl Store {
             _ => 1,
         });
         for name in &order {
-            if !snapshot.contains(name) {
+            if name == "share_jobs" || !snapshot.contains(name) {
                 continue;
             }
             let ident = quote_identifier(name);

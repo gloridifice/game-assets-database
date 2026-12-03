@@ -94,7 +94,7 @@ pub(crate) fn local_path(path: &Path) -> String {
     }
 }
 
-pub(super) fn modified(metadata: &fs::Metadata) -> i64 {
+pub(crate) fn modified(metadata: &fs::Metadata) -> i64 {
     metadata
         .modified()
         .ok()

@@ -1,4 +1,52 @@
 /* Admin content uses the same Motion UI surfaces and typography as the catalog. */
+.share-actions,
+.share-job {
+  flex-wrap: wrap;
+}
+.share-inset {
+  margin: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  color: var(--text-secondary);
+}
+.share-jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.share-job {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  border-block-start: thin solid var(--border);
+}
+.share-job-info {
+  flex: 1 1 16ch;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.share-job-info p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.share-preview {
+  overflow-wrap: anywhere;
+}
+.share-preview footer {
+  flex-wrap: wrap;
+}
+.share-counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--spacing-1) var(--spacing-3);
+  margin: 0;
+}
+.share-counts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
 .ad-page {
   min-width: 0;
   width: 100%;

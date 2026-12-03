@@ -39,7 +39,7 @@ struct ListedAsset {
 
 /// Archive names and manifest references use the same portable syntax, even on Unix.
 /// Reject ambiguous Windows aliases before using a name for filesystem construction.
-fn relative(name: &str) -> Result<()> {
+pub(crate) fn relative(name: &str) -> Result<()> {
     ensure!(
         !name.is_empty() && name.len() <= 1024,
         "Invalid relative path length"

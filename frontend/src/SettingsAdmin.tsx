@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { ArchiveRestore, Cable, Copy, Database, Download, HardDrive, Palette, Save } from 'lucide-react'
 import { AdminDialog } from './ImportPanel'
+import { CatalogShare } from './CatalogShare'
 import { WorkspaceHeading } from './ui/WorkspaceHeading'
 import { readAppearance, setAppearance, type Appearance } from './ui/appearance'
 import { adminApi, dateLabel, errorText, type Settings } from './adminClient'
@@ -12,7 +13,7 @@ type Backup = { name:string; path:string; size:number; created_at:number }
 const readSettings = (signal: AbortSignal) => Promise.all([
   adminApi<Settings>('settings','GET',undefined,signal), adminApi<Backup[]>('backups','GET',undefined,signal)
 ])
-export function SettingsAdmin({ actions }: { actions:AdminActions }) {
+export function SettingsAdmin({ actions, onChanged }: { actions:AdminActions; onChanged: () => void }) {
   const {data,error} = useAdminResource(readSettings,actions.version)
   const [theme,setTheme] = useState(readAppearance)
   const [limit,setLimit] = useState('')
@@ -56,6 +57,7 @@ export function SettingsAdmin({ actions }: { actions:AdminActions }) {
         <a className="ad-iconbutton" aria-label={'下载 '+b.name} title="下载备份" href={'/api/backups/'+encodeURIComponent(b.name)} download><Download size={16}/></a>
         <button className="ad-iconbutton" aria-label={'恢复 '+b.name} title="恢复备份" onClick={()=>requestRestore(b.path)}><ArchiveRestore size={16}/></button></li>)}</ul>}
     </section>
+    <CatalogShare onImported={onChanged}/>
     <section className="ad-block"><div className="ad-blockhead"><h2><Cable size={18}/>MCP 接入</h2>
       <button className="ad-text" onClick={async()=>{try{await navigator.clipboard.writeText(config);setCopied(true)}catch{setCopied(false);const node=document.querySelector<HTMLPreElement>('.ad-code');if(node){const range=document.createRange();range.selectNodeContents(node);const sel=getSelection();sel?.removeAllRanges();sel?.addRange(range)}}}}><Copy size={15}/>{copied?'已复制':'复制配置'}</button></div>
       <p className="ad-inset">将以下配置添加到支持 stdio 的 MCP 客户端，即可查询当前资产库。</p><pre tabIndex={0} className="ad-code">{config}</pre></section>

@@ -1,3 +1,6 @@
+#[path = "support/catalog_share.rs"]
+mod catalog_share;
+
 use serde_json::{Value, json};
 use std::{
     fs,

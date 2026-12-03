@@ -11,7 +11,11 @@ For **one asset**, call `import_asset_path` with the file itself. For **a collec
 
 Use the **Asset Atlas** MCP server (`game-database mcp`, stdio), not the browser automation server. Check `tools/list` for the import tool. If it is missing, ask the operator to set `GAME_DATABASE_MCP_IMPORT_ROOTS` on the MCP process to an existing, trusted absolute directory and reconnect the client. Without it, the server is read-only. Multiple roots use `;` on Windows or `:` on Unix. `GAME_DATABASE_DATA_DIR` selects the target catalog; it is not an import root.
 
-The examples below show the `params` of `tools/call`: `name` selects the tool and `arguments` supplies its inputs. Replace the example paths with real paths **on the MCP server**, inside an allowed root and outside the catalog data directory. A stdio call sends a path, **not file bytes**; it does not need the web server.
+The path-import examples below show the `params` of `tools/call`: `name` selects the tool and `arguments` supplies its inputs. Replace the example paths with real paths **on the MCP server**, inside an allowed root and outside the catalog data directory. These stdio calls send paths, **not file bytes**, and do not need the web server.
+
+## A whole-catalog share ZIP
+
+If the ZIP has `catalog-share.json` instead of `meta.import.json`, use the [whole-catalog import flow](../../doco/specs/asset-query-mcp.md#import-a-whole-catalog-zip). It needs the recipient's Web service, sends ZIP chunks via HTTP, and waits for approval of the preview before creating copies. Do not send it to `import_collection_package` or confirm without the operator's approval.
 
 ## Record the license on every import
 

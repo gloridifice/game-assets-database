@@ -20,7 +20,7 @@ use tokio::sync::Mutex;
 use uuid::Uuid;
 
 use crate::store::Store;
-pub(crate) use extract::local_path;
+pub(crate) use extract::{local_path, modified as file_modified};
 pub use view::{asset_files, asset_relations, project_assets};
 
 pub(crate) const DEFAULT_MANIFEST: &str = "meta.import.json";
@@ -152,7 +152,7 @@ impl Indexer {
         Ok((local, shared))
     }
 
-    async fn require_no_pending_purge(&self) -> Result<()> {
+    pub(crate) async fn require_no_pending_purge(&self) -> Result<()> {
         let pending: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM purge_journal)")
             .fetch_one(self.pool())
             .await?;
@@ -287,6 +287,10 @@ impl Indexer {
         let _guard = self.pause_scanning().await?;
         self.require_no_pending_purge().await?;
         let old = self.root(id).await?;
+        ensure!(
+            old["status"] != "snapshot",
+            "Shared catalog sources are fixed snapshots"
+        );
         let mut merged = old.clone();
         for (key, value) in patch.as_object().context("Root patch must be an object")? {
             merged[key] = value.clone();
@@ -338,6 +342,10 @@ impl Indexer {
     pub async fn remove_root(&self, id: &str) -> Result<Value> {
         let _guard = self.pause_scanning().await?;
         self.require_no_pending_purge().await?;
+        ensure!(
+            self.root(id).await?["status"] != "snapshot",
+            "Remove shared assets via Trash"
+        );
         let mut tx = self.pool().begin().await?;
         sqlx::query("UPDATE assets SET metadata=json_set(metadata,'$.status','missing') WHERE id IN (SELECT asset_id FROM asset_files WHERE root_id=? AND role='primary' EXCEPT SELECT asset_id FROM asset_files WHERE root_id<>? AND role='primary' AND missing=0)")
             .bind(id).bind(id).execute(&mut *tx).await?;

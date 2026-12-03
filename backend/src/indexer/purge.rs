@@ -131,6 +131,12 @@ fn managed_upload(data: &Path, path: &Path) -> bool {
                 && digest.bytes().all(|c| c.is_ascii_hexdigit())
                 && parts.next().is_some()
         }
+        (Some(Component::Normal(a)), Some(Component::Normal(id))) if a == "catalog-shares" => {
+            id.to_str()
+                .is_some_and(|s| uuid::Uuid::parse_str(s).is_ok())
+                && parts.next().is_some_and(|p| p.as_os_str() == "files")
+                && parts.next().is_some()
+        }
         (Some(Component::Normal(a)), Some(Component::Normal(_))) => {
             a.to_str().is_some_and(|s| uuid::Uuid::parse_str(s).is_ok()) && parts.next().is_none()
         }

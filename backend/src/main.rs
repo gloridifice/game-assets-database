@@ -6,6 +6,7 @@ mod indexer;
 mod mcp;
 mod model_glb;
 mod query;
+mod share;
 mod store;
 
 use std::{env, path::PathBuf};
@@ -108,9 +109,11 @@ async fn main() -> Result<()> {
         indexer,
         data_dir,
     };
+    let share_state = state.clone();
     let app = Router::new()
         .merge(api::routes())
         .merge(admin::routes())
+        .merge(share::routes())
         .layer(middleware::from_fn(api::check_browser_origin))
         .fallback_service(static_files)
         .with_state(state);
@@ -118,6 +121,7 @@ async fn main() -> Result<()> {
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .with_context(|| format!("cannot bind to {addr}"))?;
+    share::start(share_state)?;
     eprintln!(
         "Game Database listening at http://{}",
         listener.local_addr()?

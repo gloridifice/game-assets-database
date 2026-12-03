@@ -35,11 +35,12 @@ function listeningURL(server: ChildProcessByStdio<null, null, Readable>): Promis
   });
 }
 
-export type CatalogOptions = { mockApi: boolean };
+export type CatalogOptions = { mockApi: boolean; catalogSample: 'harbor' | 'single-original' };
 
 export const test = base.extend<{}, CatalogOptions & { catalogURL: string }>({
   mockApi: [false, { option: true, scope: "worker" }],
-  catalogURL: [async ({ mockApi }, use) => {
+  catalogSample: ['harbor', { option: true, scope: 'worker' }],
+  catalogURL: [async ({ mockApi, catalogSample }, use) => {
     if (mockApi) {
       await use(mockCatalogOrigin);
       return;
@@ -50,7 +51,8 @@ export const test = base.extend<{}, CatalogOptions & { catalogURL: string }>({
     try {
       const assets = join(directory, "assets");
       await mkdir(assets);
-      for (const file of samples) {
+      const selectedSamples = catalogSample === 'harbor' ? samples : samples.slice(0, 1);
+      for (const file of selectedSamples) {
         await copyFile(join(repo, "examples", "Harbor", file), join(assets, file));
       }
       const server = spawn(backend, ["serve"], {
@@ -72,7 +74,7 @@ export const test = base.extend<{}, CatalogOptions & { catalogURL: string }>({
         if (!response.ok) throw new Error(`Fixture import returned ${response.status}: ${await response.text()}`);
         const imported = await response.json();
         expect(imported.errors).toEqual([]);
-        expect(imported.total).toBe(samples.length);
+        expect(imported.total).toBe(selectedSamples.length);
         await use(url);
       } finally {
         server.kill();

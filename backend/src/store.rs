@@ -142,6 +142,9 @@ impl Store {
         sqlx::raw_sql(crate::model_glb::SCHEMA)
             .execute(&mut *tx)
             .await?;
+        sqlx::raw_sql(include_str!("share/schema.sql"))
+            .execute(&mut *tx)
+            .await?;
         tx.commit().await?;
         Ok(Self { pool })
     }

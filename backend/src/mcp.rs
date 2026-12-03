@@ -152,7 +152,29 @@ fn tools(writable: bool) -> Vec<Value> {
             &[],
         );
         collection["oneOf"] = json!([{"required":["name"]},{"required":["collection_id"]}]);
+        let job_id = json!({"type":"string","format":"uuid"});
         let writes = [
+            tool(
+                "start_catalog_share_import",
+                "Start a resumable import of an Asset Atlas whole-catalog ZIP. PUT raw byte chunks to the returned HTTP path on the local Web service, then poll for the preview. Do not send ZIP bytes as tool arguments.",
+                object(
+                    json!({"filename":{"type":"string"},"size":{"type":"integer","minimum":1}}),
+                    &["filename", "size"],
+                ),
+            ),
+            tool(
+                "get_catalog_share_import",
+                "Get the current upload offset, progress, preview or result for an import task.",
+                object(json!({"job_id":job_id}), &["job_id"]),
+            ),
+            tool(
+                "confirm_catalog_share_import",
+                "Queue the import only after the user approves the current preview. Pass its preview_revision; if it changes, get approval again.",
+                object(
+                    json!({"job_id":job_id,"preview_revision":{"type":"string"}}),
+                    &["job_id", "preview_revision"],
+                ),
+            ),
             tool(
                 "set_collection_license",
                 "Set a collection's local license. Confirm purchase with the operator; a package is not proof.",
@@ -192,7 +214,7 @@ fn tools(writable: bool) -> Vec<Value> {
             ),
         ];
         tools.extend(writes.into_iter().map(|mut t| {
-            t["annotations"]["readOnlyHint"] = json!(false);
+            t["annotations"]["readOnlyHint"] = json!(t["name"] == "get_catalog_share_import");
             t
         }));
     }
@@ -280,6 +302,29 @@ async fn call(
 ) -> Result<Value> {
     let writable = || writes.context("MCP imports are disabled");
     let value = match name {
+        "start_catalog_share_import" => {
+            writable()?;
+            let job =
+                crate::share::create_import(store, serde_json::from_value(args.clone())?).await?;
+            let path = format!("/api/share/jobs/{}/upload", job.id);
+            let mut value = serde_json::to_value(job)?;
+            value["upload"] = json!({"method":"PUT","path":path,"content_type":"application/octet-stream","offset_header":"Upload-Offset","length_header":"Content-Length","max_chunk_bytes":crate::share::MAX_CHUNK});
+            value
+        }
+        "get_catalog_share_import" | "confirm_catalog_share_import" => {
+            writable()?;
+            let id = args["job_id"].as_str().context("job_id is required")?;
+            let job = if name == "get_catalog_share_import" {
+                crate::share::import_job(store, id).await?
+            } else {
+                let preview_revision = args["preview_revision"]
+                    .as_str()
+                    .context("preview_revision is required")?
+                    .to_owned();
+                crate::share::confirm(store, id, crate::share::Confirm { preview_revision }).await?
+            };
+            serde_json::to_value(job)?
+        }
         "import_asset_path" => {
             writable()?
                 .asset(serde_json::from_value(args.clone())?)

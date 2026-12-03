@@ -39,6 +39,10 @@ mod trash;
 pub(crate) struct ApiError(StatusCode, String);
 
 impl ApiError {
+    pub(crate) fn with_status(status: StatusCode, message: impl Into<String>) -> Self {
+        Self(status, message.into())
+    }
+
     pub(crate) fn bad(message: impl Into<String>) -> Self {
         Self(StatusCode::BAD_REQUEST, message.into())
     }
@@ -67,6 +71,14 @@ impl From<anyhow::Error> for ApiError {
     fn from(err: anyhow::Error) -> Self {
         let status = if err.is::<crate::cover::TooLarge>() {
             StatusCode::PAYLOAD_TOO_LARGE
+        } else if let Some(error) = err.downcast_ref::<crate::share::RequestError>() {
+            use crate::share::RequestError::*;
+            match error {
+                NotFound => StatusCode::NOT_FOUND,
+                Expired => StatusCode::GONE,
+                Invalid(_) => StatusCode::BAD_REQUEST,
+                Conflict(_) => StatusCode::CONFLICT,
+            }
         } else if let Some(error) = err.downcast_ref::<store::Error>() {
             store_status(error)
         } else if let Some(error) = err.downcast_ref::<sqlx::Error>() {
