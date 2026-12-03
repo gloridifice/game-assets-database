@@ -18,6 +18,9 @@ Asset Atlas はローカルのゲームアセットを管理するカタログ�
 
 ローカルでコマンドを実行できるエージェントに、次のプロンプトを渡してください。
 
+<details>
+<summary>セットアップ用プロンプトを表示</summary>
+
 ```text
 このマシンに Asset Atlas をセットアップしてください。
 https://github.com/gloridifice/game-assets-database.git
@@ -32,6 +35,8 @@ https://github.com/gloridifice/game-assets-database.git
 リポジトリのセットアップガイドに従ってください。既存のデータベースを移行する場合は、事前にバックアップしてください。
 MCP を有効にする場合は、Web サーバーと同じデータディレクトリを使用してください。作業が終わったら、ローカルの URL を教えてください。
 ```
+
+</details>
 
 ### インストール
 

@@ -18,6 +18,9 @@ Asset Atlas 是一个本地游戏资产库。你可以在浏览器里查找、�
 
 把下面这段提示词交给能在本机运行命令的 Agent：
 
+<details>
+<summary>展开部署提示词</summary>
+
 ```text
 帮我在本机部署 Asset Atlas：
 https://github.com/gloridifice/game-assets-database.git
@@ -32,6 +35,8 @@ https://github.com/gloridifice/game-assets-database.git
 按仓库的安装指南操作。如果要迁移已有数据库，先备份。
 如果开启 MCP，让它与 Web 服务使用同一个数据目录。部署完成后告诉我本地访问地址。
 ```
+
+</details>
 
 ### 安装
 

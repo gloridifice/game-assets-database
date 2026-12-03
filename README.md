@@ -18,6 +18,9 @@ Asset Atlas is a browser-based catalog for finding, previewing, and organizing l
 
 Paste this prompt into an agent that can run commands on your machine:
 
+<details>
+<summary>Show deployment prompt</summary>
+
 ```text
 Help me deploy Asset Atlas on this machine:
 https://github.com/gloridifice/game-assets-database.git
@@ -32,6 +35,8 @@ Ask me to reply by number for any options I want to change, or say "use defaults
 Follow the repository's setup guide. Back up any existing database before migrating it.
 If MCP is enabled, use the same data directory for MCP and the web server. When you're done, give me the local URL.
 ```
+
+</details>
 
 ### Install
 

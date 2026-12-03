@@ -18,6 +18,9 @@ Asset Atlas répertorie vos ressources de jeu locales pour les retrouver, les pr
 
 Donnez cette consigne à un agent capable d’exécuter des commandes sur votre machine :
 
+<details>
+<summary>Afficher la consigne de déploiement</summary>
+
 ```text
 Aide-moi à déployer Asset Atlas sur cette machine :
 https://github.com/gloridifice/game-assets-database.git
@@ -32,6 +35,8 @@ Demande-moi de répondre avec le numéro des options à modifier ou de dire « p
 Suis le guide d’installation du dépôt. Sauvegarde toute base existante avant de la migrer.
 Si MCP est activé, utilise le même répertoire de données pour MCP et le serveur web. Une fois le déploiement terminé, donne-moi l’URL locale.
 ```
+
+</details>
 
 ### Installation
 
